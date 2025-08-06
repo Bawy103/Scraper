@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stakeholder Scraper - Demo Versie</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Reset en basis stijlen */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        /* Form Section */
+        .form-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .scrape-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group small {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        /* Demo Notice */
+        .demo-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .demo-notice h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .demo-notice p {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 30px;
+        }
+
+        .results-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .results-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .summary-card i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .summary-card span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .summary-card small {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Results Table */
+        .results-table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .results-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+
+        .results-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .results-table td {
+            font-size: 0.9rem;
+        }
+
+        /* Badge styles */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-primary { background: #007bff; color: white; }
+        .badge-success { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: #212529; }
+        .badge-danger { background: #dc3545; color: white; }
+        .badge-info { background: #17a2b8; color: white; }
+        .badge-secondary { background: #6c757d; color: white; }
+        .badge-dark { background: #343a40; color: white; }
+
+        /* Info Section */
+        .info-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-section h3 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .info-card {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-card i {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .info-card p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .export-actions {
+                flex-direction: column;
+            }
+            
+            .results-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-table {
+                font-size: 0.8rem;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-search-location"></i> Stakeholder Scraper</h1>
+            <p>Automatisch omgevingsstakeholders verzamelen op basis van locatie en straal</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Demo Notice -->
+            <div class="demo-notice">
+                <h3><i class="fas fa-info-circle"></i> Demo Versie</h3>
+                <p>Dit is een demo versie die de interface toont. Voor volledige functionaliteit moet je Node.js installeren en de volledige applicatie gebruiken.</p>
+                <a href="README.md" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Volledige Installatie
+                </a>
+            </div>
+
+            <!-- Input Form -->
+            <div class="form-section">
+                <h2><i class="fas fa-cog"></i> Instellingen</h2>
+                
+                <form id="scrapeForm" class="scrape-form">
+                    <div class="form-group">
+                        <label for="location">
+                            <i class="fas fa-map-marker-alt"></i> Locatie
+                        </label>
+                        <input 
+                            type="text" 
+                            id="location" 
+                            name="location" 
+                            placeholder="Voer een adres, plaatsnaam of postcode in..."
+                            value="Amsterdam Centrum"
+                            required
+                        >
+                        <small>Bijvoorbeeld: "Amsterdam", "Hoofdstraat 1, Rotterdam", "1234 AB"</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="radius">
+                            <i class="fas fa-circle"></i> Zoekstraal (meters)
+                        </label>
+                        <input 
+                            type="number" 
+                            id="radius" 
+                            name="radius" 
+                            value="1000" 
+                            min="100" 
+                            max="50000"
+                            required
+                        >
+                        <small>Kies een straal tussen 100 en 50.000 meter</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="searchTerms">
+                            <i class="fas fa-tags"></i> Zoektermen (optioneel)
+                        </label>
+                        <textarea 
+                            id="searchTerms" 
+                            name="searchTerms" 
+                            placeholder="Voer zoektermen in, gescheiden door komma's..."
+                            rows="3"
+                        >school, supermarkt, restaurant</textarea>
+                        <small>Laat leeg voor standaard zoektermen (school, supermarkt, restaurant, etc.)</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="scrapeBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Demo Scraping
+                        </button>
+                        <button type="button" id="clearBtn" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i> Wissen
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section" style="display: none;">
+                <h2><i class="fas fa-list"></i> Demo Resultaten</h2>
+                
+                <div class="results-summary">
+                    <div class="summary-card">
+                        <i class="fas fa-building"></i>
+                        <span id="totalStakeholders">0</span>
+                        <small>Stakeholders gevonden</small>
+                    </div>
+                    <div class="summary-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="searchLocation">-</span>
+                        <small>Zoeklocatie</small>
+                    </div>
+                    <div class="summary-card">
+                        <i class="fas fa-circle"></i>
+                        <span id="searchRadius">-</span>
+                        <small>Zoekstraal</small>
+                    </div>
+                </div>
+
+                <div class="export-actions">
+                    <button id="exportCsvBtn" class="btn btn-success">
+                        <i class="fas fa-file-csv"></i> Exporteer CSV
+                    </button>
+                    <button id="exportJsonBtn" class="btn btn-info">
+                        <i class="fas fa-file-code"></i> Exporteer JSON
+                    </button>
+                    <button id="clearResultsBtn" class="btn btn-warning">
+                        <i class="fas fa-trash"></i> Wissen
+                    </button>
+                </div>
+
+                <div class="results-table-container">
+                    <table id="resultsTable" class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Stakeholder</th>
+                                <th>Type</th>
+                                <th>Adres</th>
+                                <th>Contact</th>
+                                <th>Website</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <h3><i class="fas fa-info-circle"></i> Hoe werkt het?</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h4>1. Locatie invoeren</h4>
+                    <p>Voer een adres, plaatsnaam of postcode in. De app zet dit automatisch om naar coördinaten.</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-circle"></i>
+                    <h4>2. Straal instellen</h4>
+                    <p>Kies een zoekstraal in meters. De app zoekt binnen deze afstand naar stakeholders.</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-search"></i>
+                    <h4>3. Automatisch zoeken</h4>
+                    <p>De app zoekt automatisch naar scholen, winkels, restaurants, ziekenhuizen en meer.</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-download"></i>
+                    <h4>4. Resultaten exporteren</h4>
+                    <p>Download de resultaten als CSV of JSON bestand voor verdere verwerking.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo data
+        const demoStakeholders = [
+            {
+                naam: "Basisschool De Zon",
+                type: "school",
+                adres: "Zonstraat 12, Amsterdam",
+                telefoon: "020-1234567",
+                website: "www.basisschooldezon.nl",
+                rating: "4.5 sterren"
+            },
+            {
+                naam: "Albert Heijn Supermarkt",
+                type: "supermarkt",
+                adres: "Hoofdstraat 45, Amsterdam",
+                telefoon: "020-9876543",
+                website: "www.ah.nl",
+                rating: "4.2 sterren"
+            },
+            {
+                naam: "Restaurant De Gouden Leeuw",
+                type: "restaurant",
+                adres: "Keizersgracht 123, Amsterdam",
+                telefoon: "020-5551234",
+                website: "www.degoudenleeuw.nl",
+                rating: "4.8 sterren"
+            },
+            {
+                naam: "Amsterdam UMC",
+                type: "ziekenhuis",
+                adres: "Meibergdreef 9, Amsterdam",
+                telefoon: "020-5669111",
+                website: "www.amc.nl",
+                rating: "4.6 sterren"
+            },
+            {
+                naam: "Openbare Bibliotheek Amsterdam",
+                type: "bibliotheek",
+                adres: "Oosterdokskade 143, Amsterdam",
+                telefoon: "020-5230900",
+                website: "www.oba.nl",
+                rating: "4.4 sterren"
+            }
+        ];
+
+        // DOM elementen
+        const scrapeForm = document.getElementById('scrapeForm');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsTableBody = document.getElementById('resultsTableBody');
+        const totalStakeholders = document.getElementById('totalStakeholders');
+        const searchLocation = document.getElementById('searchLocation');
+        const searchRadius = document.getElementById('searchRadius');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const exportJsonBtn = document.getElementById('exportJsonBtn');
+        const clearResultsBtn = document.getElementById('clearResultsBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // Event listeners
+        scrapeForm.addEventListener('submit', handleDemoSubmit);
+        clearBtn.addEventListener('click', clearForm);
+        clearResultsBtn.addEventListener('click', clearResults);
+        exportCsvBtn.addEventListener('click', exportToCSV);
+        exportJsonBtn.addEventListener('click', exportToJSON);
+
+        function handleDemoSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(scrapeForm);
+            const location = formData.get('location').trim();
+            const radius = parseInt(formData.get('radius'));
+            
+            // Simuleer een korte delay
+            setTimeout(() => {
+                displayDemoResults(location, radius);
+            }, 1000);
+        }
+
+        function displayDemoResults(location, radius) {
+            // Summary updaten
+            totalStakeholders.textContent = demoStakeholders.length;
+            searchLocation.textContent = location;
+            searchRadius.textContent = `${radius}m`;
+            
+            // Tabel vullen
+            resultsTableBody.innerHTML = '';
+            
+            demoStakeholders.forEach(stakeholder => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${escapeHtml(stakeholder.naam)}</strong></td>
+                    <td><span class="badge badge-${getTypeColor(stakeholder.type)}">${escapeHtml(stakeholder.type)}</span></td>
+                    <td>${escapeHtml(stakeholder.adres)}</td>
+                    <td>${escapeHtml(stakeholder.telefoon)}</td>
+                    <td>${stakeholder.website ? `<a href="https://${stakeholder.website}" target="_blank" rel="noopener">Website</a>` : '-'}</td>
+                    <td>${escapeHtml(stakeholder.rating)}</td>
+                `;
+                resultsTableBody.appendChild(row);
+            });
+            
+            // Resultaten sectie tonen
+            resultsSection.style.display = 'block';
+        }
+
+        function clearForm() {
+            scrapeForm.reset();
+            resultsSection.style.display = 'none';
+        }
+
+        function clearResults() {
+            resultsSection.style.display = 'none';
+        }
+
+        function exportToCSV() {
+            const csvContent = generateCSV(demoStakeholders);
+            downloadFile(csvContent, 'stakeholders_demo.csv', 'text/csv');
+        }
+
+        function exportToJSON() {
+            const jsonContent = JSON.stringify(demoStakeholders, null, 2);
+            downloadFile(jsonContent, 'stakeholders_demo.json', 'application/json');
+        }
+
+        function generateCSV(data) {
+            const headers = ['Stakeholder', 'Type', 'Adres', 'Contact', 'Website', 'Rating'];
+            const csvRows = [headers.join(',')];
+            
+            data.forEach(item => {
+                const row = [
+                    `"${item.naam}"`,
+                    `"${item.type}"`,
+                    `"${item.adres}"`,
+                    `"${item.telefoon}"`,
+                    `"${item.website}"`,
+                    `"${item.rating}"`
+                ];
+                csvRows.push(row.join(','));
+            });
+            
+            return csvRows.join('\n');
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getTypeColor(type) {
+            const colors = {
+                'school': 'primary',
+                'supermarkt': 'success',
+                'restaurant': 'warning',
+                'ziekenhuis': 'danger',
+                'bibliotheek': 'info'
+            };
+            
+            return colors[type.toLowerCase()] || 'secondary';
+        }
+    </script>
+</body>
+</html> 
